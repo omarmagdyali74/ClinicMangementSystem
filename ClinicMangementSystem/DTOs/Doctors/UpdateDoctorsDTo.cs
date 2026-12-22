@@ -8,7 +8,7 @@ namespace ClinicMangementSystem.DTOs.Doctors
         public string Phone { get; set; }
         public string Email { get; set; }
         public int YearsOfExperience { get; set; }
-        public Title title { get; set; }
+        public string title { get; set; }
         public int ClinicId { get; set; }
     }
 }

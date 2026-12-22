@@ -2,6 +2,7 @@
 using ClinicMangementSystem.Entities;
 using ClinicMangementSystem.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace ClinicMangementSystem.Repositories.Classes
 {
@@ -36,5 +37,9 @@ namespace ClinicMangementSystem.Repositories.Classes
             return await dbContext.SaveChangesAsync(ct);
         }
 
+        public async Task<bool> AnyAsync(Expression<Func<Tentity, bool>> predicate, CancellationToken ct = default)
+        {
+            return await dbContext.Set<Tentity>().AnyAsync(predicate, ct);
+        }
     }
 }

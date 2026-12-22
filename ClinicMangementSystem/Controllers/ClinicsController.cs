@@ -16,7 +16,7 @@ namespace ClinicMangementSystem.Controllers
             var result = await clinicService.GetAllAsync(ct);
             return Ok(result);
         }
-        [HttpGet (template:"{id:int}")]
+        [HttpGet("{id:int}", Name = "GetClinicById")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
 
@@ -33,7 +33,7 @@ namespace ClinicMangementSystem.Controllers
         public async Task<ActionResult<ClinicDto>>Create(CreateClinicDTo createClinic,CancellationToken ct = default)
         {
             var res=await clinicService.CreateAsync(createClinic, ct);
-            return CreatedAtAction("GetClinicByIdAsync", new { id = res.Id },res);
+            return StatusCode(StatusCodes.Status201Created, res);
         }
         [HttpPut(template:"{id:int}")]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

@@ -2,7 +2,8 @@
 {
     public enum Title
     {
-        Consultant,Specialist,Resident
+        Consultant=1
+            , Specialist, Resident
 
     }
 }

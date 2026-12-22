@@ -1,5 +1,6 @@
 using ClinicMangementSystem;
 using ClinicMangementSystem.Context;
+using ClinicMangementSystem.Exeptions;
 using ClinicMangementSystem.Mapping;
 using ClinicMangementSystem.Repositories.Classes;
 using ClinicMangementSystem.Repositories.Interfaces;
@@ -21,12 +22,13 @@ builder.Services.AddScoped<IDoctorsRepository,DoctorsRepository>();
 
 builder.Services.AddScoped<IDoctorsService,DoctorsService>();
 builder.Services.AddScoped<IClinicService, ClinicService>();
+builder.Services.AddScoped<IPatientService, PatientService>();
 
 builder.Services.AddAutoMapper(Options =>
 {
     Options.AddProfile(new MappingProfile());
 });
-
+builder.Services.AddExceptionHandler<GlobalExpetionHandler>().AddProblemDetails();
 
 builder.Services.AddDbContext<ClinicDbContext>(option =>
 {
@@ -34,6 +36,7 @@ builder.Services.AddDbContext<ClinicDbContext>(option =>
 });
 var app = builder.Build();
 await app.MigrationAsync();
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
