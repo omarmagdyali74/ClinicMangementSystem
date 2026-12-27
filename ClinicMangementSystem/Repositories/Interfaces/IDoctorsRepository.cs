@@ -7,5 +7,8 @@ namespace ClinicMangementSystem.Repositories.Interfaces
     {
         Task<IEnumerable< Doctor>> GetAllDoctorsWithClinc(CancellationToken ct=default);
         public  Task<Doctor> GetByIdWithClinicAsync(int Id, CancellationToken ct = default);
+        public Task<Doctor> GetByIdWithAppointemntAsync(int Id, CancellationToken ct = default);
+
+
     }
 }

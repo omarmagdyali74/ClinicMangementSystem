@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using ClinicMangementSystem.DTOs.Appointments;
 using ClinicMangementSystem.DTOs.Patients;
 using ClinicMangementSystem.Entities;
 using ClinicMangementSystem.Exeptions;
@@ -7,7 +8,7 @@ using ClinicMangementSystem.Services.Interfaces;
 
 namespace ClinicMangementSystem.Services.Classes
 {
-    public class PatientService(IGenericRepository<Patient,int>repository,IMapper mapper) : IPatientService
+    public class PatientService(IGenericRepository<Patient,int>repository,IMapper mapper,IAppointmentRepository appointmentRepository) : IPatientService
     {
         public async Task<IEnumerable<PatientDTO>> GetAllAsync(CancellationToken ct = default)
         {
@@ -23,6 +24,7 @@ namespace ClinicMangementSystem.Services.Classes
             
             return mapper.Map<PatientDTO>(patient);
         }
+       
         public async Task<PatientDTO?> CreateAsync(CreatePatientDTO PatientDTo, CancellationToken ct = default)
         {
             var res = await repository.AnyAsync(p => p.Phone == PatientDTo.Phone, ct);
@@ -46,10 +48,17 @@ namespace ClinicMangementSystem.Services.Classes
         {
             var patient =await repository.GetByIdAsync(id, ct);
             if (patient is null) return false;
+            var appointment =await appointmentRepository.GetPatientAppointmentAsync(patient.Id, ct);
+            if(appointment.Any())return false;
            var res= await repository.DeleteAsync(patient, ct);
             return res>0;
         }
 
+        public async Task<IEnumerable< AppointmentDTo>> GetAppointmentPatient(int id, CancellationToken ct = default)
+        {
+            var appo =await appointmentRepository.GetPatientAppointmentAsync(id, ct);
+            return mapper.Map<IEnumerable<AppointmentDTo>>(appo);
 
+        }
     }
 }

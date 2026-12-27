@@ -1,12 +1,21 @@
-﻿using ClinicMangementSystem.DTOs.Patients;
+﻿using ClinicMangementSystem.DTOs.Appointments;
+using ClinicMangementSystem.DTOs.Patients;
+using ClinicMangementSystem.Entities;
 using ClinicMangementSystem.Services.Interfaces;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace ClinicMangementSystem.Controllers
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class PatientsController(IPatientService patientService): ControllerBase
+    
+    public class PatientsController
+        (
+        IPatientService patientService,
+        IValidator<CreatePatientDTO>createvalidator,
+        IValidator<UpdatePatientDTO>updatevalidator
+        )   : ApiBaseController
+        
     {
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -32,11 +41,23 @@ namespace ClinicMangementSystem.Controllers
             }
             return Ok(patient);
         }
+        [HttpGet("{id:int}/Appointment")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<IEnumerable<AppointmentDTo>>>GetAppointmentPatient(int id,CancellationToken ct = default)
+        {
+            var appointments=await patientService.GetAppointmentPatient(id, ct);
+            if (appointments == null || !appointments.Any()) return NotFound();
+            return Ok(appointments);
+        }
+
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult<PatientDTO>> Create(CreatePatientDTO patientDTo, CancellationToken ct = default)
         {
+           var ress=await createvalidator.ValidateAsync(patientDTo);
+            if (!ress.IsValid) return ValidationProblem(ToModelState(ress));
             var createdPatient = await patientService.CreateAsync(patientDTo, ct);
             return CreatedAtAction(nameof(GetById), new { id = createdPatient.Id }, createdPatient);
         }

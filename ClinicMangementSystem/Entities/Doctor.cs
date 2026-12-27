@@ -13,6 +13,6 @@ namespace ClinicMangementSystem.Entities
         public Clinic clinic { get; set; }
         public int ClinicId{  get; set; }
 
-
+        public ICollection<Appointment> Appointments { get; set; }
     }
 }

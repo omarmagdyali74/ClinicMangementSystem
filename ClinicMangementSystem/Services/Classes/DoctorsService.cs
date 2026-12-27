@@ -31,9 +31,10 @@ namespace ClinicMangementSystem.Services.Classes
 
         public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
         {
-            var res=await Repository.GetByIdAsync(id, ct);
-            if (res == null) return false;
-          return await Repository.DeleteAsync(res)>0;
+            var doctor=await Repository.GetByIdWithAppointemntAsync(id, ct);
+            if (doctor == null) return false;
+            if(doctor.Appointments.Any()) return false;
+          return await Repository.DeleteAsync(doctor,ct)>0;
 
         }
 

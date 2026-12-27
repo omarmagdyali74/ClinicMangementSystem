@@ -18,5 +18,11 @@ namespace ClinicMangementSystem.Repositories.Classes
         {
             return await context.Doctors.Include(d=>d.clinic).FirstOrDefaultAsync(d=>d.Id==Id, ct);
         }
+
+        public async Task<Doctor> GetByIdWithAppointemntAsync(int Id, CancellationToken ct = default)
+        {
+            return await context.Doctors.Include(d => d.Appointments).FirstOrDefaultAsync(d => d.Id == Id, ct);
+
+        }
     }
 }
